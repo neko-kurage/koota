@@ -3,6 +3,7 @@ import { getEntityId } from './utils/pack-entity';
 import { getTraitInstance } from '../trait/trait-instance';
 import { withActivationNotifications } from '../query/activation-notifications';
 import { IsInactive, IsExcluded } from '../query/query';
+import { checkQuery } from '../query/utils/check-query';
 import { addTrait, hasTrait, removeTrait, removeTraitFromEntity } from '../trait/trait';
 import type { World } from '../world';
 import type { TraitInstance } from '../trait/types';
@@ -208,8 +209,9 @@ function activateEntities(
             targets.length = 0;
             additions.length = 0;
             eachEntity = false;
+            // Queryごとのcheckクロージャを経由せず、V8の最適化をWorldの寿命から切り離す。
             for (const query of queries) {
-                const matches = query.check(world, entity);
+                const matches = checkQuery(world, query, entity);
                 if (!matches && !(query.entities.has(entity) && !query.toRemove.has(entity)))
                     continue;
                 targets.push(query);
