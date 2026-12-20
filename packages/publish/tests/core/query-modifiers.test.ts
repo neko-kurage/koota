@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it } from 'vitest';
 import {
     $internal,
     createAdded,
@@ -23,6 +23,16 @@ describe('Query modifiers', () => {
 
     beforeEach(() => {
         world.reset();
+    });
+
+    it('omits tags and negated traits from useStores', () => {
+        const Name = trait({ name: '' });
+        const entity = world.spawn(IsActive, Position({ x: 42 }), Foo);
+        world.query(IsActive, Not(Name), Position, Or(Foo, Bar)).useStores((stores) => {
+            expectTypeOf(stores).toEqualTypeOf<[{ x: number[]; y: number[] }]>();
+            expect(stores).toHaveLength(1);
+            expect(stores[0].x[entity.id()]).toBe(42);
+        });
     });
 
     it('should correctly populate Not queries when traits are added and removed', () => {

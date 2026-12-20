@@ -40,12 +40,17 @@ export type QueryResult<T extends QueryParameter[] = QueryParameter[]> = readonl
 
 type UnwrapModifierData<T> = T extends Modifier<infer C> ? C : never;
 
+// FORK(Query/use-stores): getQueryStores と同じくタグと Not の列を除く（上流 #278）。
 export type StoresFromParameters<T extends QueryParameter[]> = T extends [infer First, ...infer Rest]
     ? [
           ...(First extends Trait
-              ? [ExtractStore<First>]
+              ? IsTag<First> extends true
+                  ? []
+                  : [ExtractStore<First>]
               : First extends Modifier
-                ? StoresFromParameters<UnwrapModifierData<First>>
+                ? IsNotModifier<First> extends true
+                    ? []
+                    : StoresFromParameters<UnwrapModifierData<First>>
                 : []),
           ...(Rest extends QueryParameter[] ? StoresFromParameters<Rest> : []),
       ]
