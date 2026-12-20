@@ -23,6 +23,10 @@
 - [修正前の作業範囲](Entity/reentrant-destroy/2026-09-06-scope.md)
 - [削除再入の修正](Entity/reentrant-destroy/2026-09-06-fix.md)
 
+## Query/use-stores
+
+- [useStores の型と保存列の対応](Query/use-stores/2026-12-20_query-stores.md)
+
 ## Query/initial-population
 
 - [初回Query不具合の着手記録](Query/initial-population/2026-09-06-scope.md)
